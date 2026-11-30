@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>廣盛車資計算器</title>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#6fbcf0; --sky2:#4fa3e0; --card:rgba(24,92,160,.38); --line:rgba(255,255,255,.7); --white:#fff; --soft:#e3f3ff;
+  --orange:#e8751a; --orange-hi:#ff9a3c; --cream:#fff3c4;
+  --font:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%) var(--sky2);color:var(--white);font-family:var(--font);display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:24px 20px 48px}
+.cat{display:block;width:132px;height:auto;margin:0 auto -4px}
+h1{font-weight:400;font-size:30px;letter-spacing:.1em;margin:0;text-align:center;text-shadow:0 2px 0 rgba(20,80,140,.35)}
+.tag{margin:6px 0 24px;text-align:center;color:var(--soft);font-size:15px}
+label{display:block;font-size:15px;color:var(--soft);margin-bottom:8px}
+.inp{display:flex;align-items:center;border:2px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:16px}
+.inp:focus-within{border-color:var(--white);outline:3px solid rgba(255,255,255,.45)}
+.inp input{flex:1;min-width:0;width:100%;background:none;border:0;color:var(--white);font:400 18px var(--font);padding:13px 16px;outline:none}
+.inp input::placeholder{color:rgba(255,255,255,.7)}
+.inp em{font-style:normal;color:var(--white);padding-right:16px;font-size:15px}
+.num input{font-size:22px;padding-right:4px;font-variant-numeric:tabular-nums}
+button{width:100%;padding:15px;border-radius:999px;border:0;background:var(--orange);color:var(--white);font:400 19px var(--font);cursor:pointer;box-shadow:0 4px 0 #b95a10}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b95a10}
+button:disabled{opacity:.7;cursor:wait}
+button:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+#status{min-height:24px;margin:14px 0 0;font-size:15px;color:var(--soft);text-align:center;line-height:1.6}
+#status.err{color:var(--cream)}
+.result{text-align:center;padding:24px 16px;border:2px solid var(--line);background:var(--card);border-radius:28px;margin:22px 0}
+.result small{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+.price{font-size:68px;line-height:1.15;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(20,80,140,.4)}
+.price span{font-size:24px;margin-right:6px}
+details{border:2px solid var(--line);border-radius:18px;padding:0 16px;background:var(--card)}
+summary{cursor:pointer;padding:14px 0;font-size:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:4px}
+.rows{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:2px 16px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.5);font-size:16px}
+.row:last-child{border-bottom:0}
+.row span{color:var(--soft)}
+.row b{font-weight:400;font-variant-numeric:tabular-nums}
+.row.total{font-size:18px}
+.row.total span{color:var(--white)}
+.quote{margin-top:22px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 16px}
+.quote pre{margin:0;font:400 16px/1.9 var(--font);white-space:pre-wrap;word-break:break-word;color:var(--white)}
+.quote button{margin-top:16px}
+.seg{border:0;padding:0;margin:0 0 18px}
+.seg legend{padding:0;margin-bottom:8px;color:var(--soft);font-size:15px}
+.segrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label{position:relative;margin:0}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:12px 8px;border:2px solid var(--line);border-radius:999px;background:var(--card);font-size:17px;color:var(--white)}
+.seg input:checked+span{background:var(--white);color:#1b6fb8;border-color:var(--white)}
+.seg input:focus-visible+span{outline:3px solid var(--white);outline-offset:2px}
+.note{margin:18px 0 0;color:var(--soft);font-size:14px;line-height:1.7;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <svg class="cat" viewBox="0 0 120 106" role="img" aria-label="可愛的小橘貓">
+    <polygon points="22,42 25,8 53,29" fill="#f7a548"/><polygon points="30,34 31,17 45,28" fill="#ffb7b2"/>
+    <polygon points="98,42 95,8 67,29" fill="#f7a548"/><polygon points="90,34 89,17 75,28" fill="#ffb7b2"/>
+    <ellipse cx="60" cy="58" rx="43" ry="36" fill="#f7a548"/>
+    <g stroke="#e0822a" stroke-width="3.5" stroke-linecap="round"><path d="M60 24v10"/><path d="M49 26l2 8"/><path d="M71 26l-2 8"/></g>
+    <ellipse cx="60" cy="73" rx="13" ry="8.5" fill="#fff1dc"/>
+    <ellipse cx="44" cy="58" rx="5.5" ry="7" fill="#3b2a20"/><circle cx="46" cy="55" r="2.2" fill="#fff"/>
+    <ellipse cx="76" cy="58" rx="5.5" ry="7" fill="#3b2a20"/><circle cx="78" cy="55" r="2.2" fill="#fff"/>
+    <circle cx="29" cy="69" r="5.5" fill="#ff9aa2" opacity=".6"/><circle cx="91" cy="69" r="5.5" fill="#ff9aa2" opacity=".6"/>
+    <path d="M56 67h8l-4 5z" fill="#ff8f9c"/>
+    <path d="M60 72v3M60 75q-4 4-8 1M60 75q4 4 8 1" stroke="#7a4a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <g stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"><path d="M33 73L13 69M33 77L13 80"/><path d="M87 73L107 69M87 77L107 80"/></g>
+    <ellipse cx="38" cy="98" rx="12" ry="8" fill="#f7a548"/><ellipse cx="82" cy="98" rx="12" ry="8" fill="#f7a548"/>
+    <g stroke="#e0822a" stroke-width="1.6" stroke-linecap="round"><path d="M34 95v6M40 94v7M85 94v7M79 95v6" opacity=".8"/></g>
+  </svg>
+  <h1>廣盛車資計算器</h1>
+  <p class="tag">輸入起點與終點，喵一下就知道車資</p>
+
+  <label for="from">起點</label>
+  <div class="inp"><input id="from" type="text" placeholder="例如：台北車站" autocomplete="off"></div>
+  <label for="to">終點</label>
+  <div class="inp"><input id="to" type="text" placeholder="例如：松山機場" autocomplete="off"></div>
+  <fieldset class="seg">
+    <legend>路線選擇</legend>
+    <div class="segrow">
+      <label><input type="radio" name="hw" value="1" checked><span>走國道</span></label>
+      <label><input type="radio" name="hw" value="0"><span>不走國道</span></label>
+    </div>
+  </fieldset>
+  <button type="button" id="go">喵～計算車資</button>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section class="result" aria-live="polite">
+    <small>預估車資</small>
+    <div class="price"><span>NT$</span><b id="fare" style="font-weight:400">80</b></div>
+  </section>
+
+  <details id="manual">
+    <summary>手動輸入公里數與時間</summary>
+    <div class="fields">
+      <div><label for="km">公里數</label><div class="inp num"><input id="km" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0"><em>公里</em></div></div>
+      <div><label for="min">時間</label><div class="inp num"><input id="min" type="number" inputmode="decimal" min="0" step="1" placeholder="0"><em>分鐘</em></div></div>
+    </div>
+  </details>
+
+  <div class="rows">
+    <div class="row"><span>起跳價</span><b>NT$ 80</b></div>
+    <div class="row"><span>時間費（每分鐘 NT$ 2）</span><b id="t">NT$ 0</b></div>
+    <div class="row"><span>里程費（每公里 NT$ 20）</span><b id="d">NT$ 0</b></div>
+    <div class="row"><span>小計</span><b id="raw">NT$ 80</b></div>
+    <div class="row total"><span>總計（5 元以下無條件捨去）</span><b id="tot">NT$ 80</b></div>
+  </div>
+  <section class="quote" aria-label="可複製的車資訊息">
+    <pre id="msg"></pre>
+    <button type="button" id="copy">複製訊息</button>
+  </section>
+  <p class="note">🐾 自動路線以最短距離計算，實際車資以行程結束為準。<br>路線資料：openrouteservice.org，© OpenStreetMap contributors</p>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var km=$('km'), mn=$('min'), status=$('status'), go=$('go');
+
+  function val(el){var v=parseFloat(el.value);return isFinite(v)&&v>0?v:0}
+  function fmt(n){return 'NT$ '+(Math.round(n*100)/100).toLocaleString('zh-TW')}
+  function calc(){
+    var t=val(mn)*2, d=val(km)*20;
+    var raw=Math.round((80+t+d)*100)/100;
+    var tot=Math.floor(raw/5)*5;
+    $('t').textContent=fmt(t); $('d').textContent=fmt(d);
+    $('raw').textContent=fmt(raw); $('tot').textContent=fmt(tot);
+    $('fare').textContent=tot.toLocaleString('zh-TW');
+    render();
+  }
+  function render(){
+    $('msg').textContent=
+      '上車地點：'+$('from').value.trim()+'\n'+
+      '下車地點：'+$('to').value.trim()+'\n'+
+      '—————·✧₊˚☁︎.˖ ♥︎ ·˖✶—————\n'+
+      '［預估車資約$'+$('fare').textContent+'上下］˚˖𓍢ִ🚘⋆.\n'+
+      '⭑.ᐟ 行車時間、路況皆會影響計費\n'+
+      '𑣲⋆ 司機收費會依實際跳錶為主呦';
+  }
+  function copyText(text){
+    if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(text)}
+    return new Promise(function(ok,fail){
+      var ta=document.createElement('textarea');
+      ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy')?ok():fail()}catch(e){fail(e)}
+      document.body.removeChild(ta);
+    });
+  }
+  $('copy').addEventListener('click',function(){
+    var b=this;
+    copyText($('msg').textContent).then(function(){b.textContent='已複製 ✓'},function(){b.textContent='複製失敗，請長按文字手動複製'})
+    .then(function(){setTimeout(function(){b.textContent='複製訊息'},2000)});
+  });
+  $('from').addEventListener('input',render);
+  $('to').addEventListener('input',render);
+  function say(msg,isErr){status.textContent=msg;status.className=isErr?'err':''}
+
+  /* ---- OpenRouteService（免費路線服務） ---- */
+  var ORS_API_KEY='eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjY0YzRiZjllMWJjNjQ4ZmZhY2ZjY2Q1OGYwNWI4ODcyIiwiaCI6Im11cm11cjY0In0=';
+  var ORS='https://api.openrouteservice.org';
+
+  function orsFetch(url,opt){
+    var c=new AbortController(), timer=setTimeout(function(){c.abort()},15000);
+    opt=opt||{}; opt.signal=c.signal;
+    return fetch(url,opt).then(function(r){
+      clearTimeout(timer);
+      return r.json().then(function(j){
+        if(!r.ok){var e=new Error('api');e.status=r.status;throw e}
+        return j;
+      },function(){var e=new Error('api');e.status=r.status;throw e});
+    },function(err){clearTimeout(timer);throw err});
+  }
+  function geocode(q){
+    var url=ORS+'/geocode/search?api_key='+encodeURIComponent(ORS_API_KEY)+'&text='+encodeURIComponent(q)+'&boundary.country=TW&size=1';
+    return orsFetch(url).then(function(j){
+      if(!j.features||!j.features.length) throw new Error('notfound:'+q);
+      return j.features[0].geometry.coordinates;
+    });
+  }
+  function routeORS(a,b,allowHighway){
+    var body={coordinates:[a,b],preference:'shortest'};
+    if(!allowHighway) body.options={avoid_features:['highways']};
+    return orsFetch(ORS+'/v2/directions/driving-car/json',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':ORS_API_KEY},
+      body:JSON.stringify(body)
+    }).then(function(j){
+      if(!j.routes||!j.routes.length) throw new Error('noroute');
+      return j.routes[0].summary;
+    });
+  }
+
+  go.addEventListener('click',function(){
+    var f=$('from').value.trim(), t=$('to').value.trim();
+    if(!f||!t){say('請輸入起點與終點。',true);return}
+    if(ORS_API_KEY.indexOf('請貼上')===0){
+      say('尚未設定 OpenRouteService 金鑰，請先手動輸入公里數與時間。',true);
+      $('manual').open=true;return;
+    }
+    var allow=document.querySelector('input[name=hw]:checked').value==='1';
+    go.disabled=true; say('正在查詢路線…');
+    geocode(f).then(function(A){
+      return geocode(t).then(function(B){return routeORS(A,B,allow)});
+    }).then(function(sum){
+      km.value=(Math.round(sum.distance/100)/10).toFixed(1);
+      mn.value=Math.max(1,Math.ceil(sum.duration/60));
+      calc();
+      say((allow?'走國道':'不走國道')+'，最短路線約 '+km.value+' 公里、'+mn.value+' 分鐘。');
+    }).catch(function(e){
+      var m=String(e&&e.message||''), st=e&&e.status;
+      if(m.indexOf('notfound:')===0) say('找不到「'+m.slice(9)+'」，請輸入更完整的地址或地標。',true);
+      else if(st===404||m==='noroute') say('起點或終點附近找不到可行駛的道路，請換個地點或手動輸入。',true);
+      else if(st===401||st===403) say('OpenRouteService 金鑰無效，請先手動輸入。',true);
+      else if(st===429) say('今日查詢次數已達上限，請手動輸入公里數與時間。',true);
+      else say('路線服務暫時無法使用，請在下方手動輸入公里數與時間。',true);
+      $('manual').open=true;
+    }).then(function(){go.disabled=false});
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=hw]'),function(r){
+    r.addEventListener('change',function(){
+      if(km.value&&$('from').value.trim()&&$('to').value.trim()&&!go.disabled) go.click();
+    });
+  });
+
+  $('from').addEventListener('keydown',function(e){if(e.key==='Enter')$('to').focus()});
+  $('to').addEventListener('keydown',function(e){if(e.key==='Enter')go.click()});
+  km.addEventListener('input',calc); mn.addEventListener('input',calc);
+  calc();
+})();
+</script>
+</body>
+</html>
